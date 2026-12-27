@@ -31,7 +31,7 @@
 
 | 项目 | SHA-256 |
 | --- | --- |
-| `LiteSkip-v0.5.0.apk` | `7e12958dd9bc7d965f284dd71de54a4248789196a679309bfa606303675737b9` |
+| `LiteSkip-v0.5.0.apk` | [下载 APK 校验文件](https://github.com/stone1524/LiteSkip/releases/download/v0.5.0/LiteSkip-v0.5.0.apk.sha256) |
 | 新正式签名证书 | `ff4b2356cb0b7716fed29147a510a5c44d627b0d642b5b608bb19b213bb41f95` |
 
 [完整代码变更](https://github.com/stone1524/LiteSkip/compare/v0.4.0...v0.5.0) · [小米与 Redmi 后台设置](https://github.com/stone1524/LiteSkip/blob/v0.5.0/docs/keepalive-xiaomi.md) · [体验与性能调研](https://github.com/stone1524/LiteSkip/blob/v0.5.0/docs/experience-performance.md)
