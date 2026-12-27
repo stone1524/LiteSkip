@@ -47,6 +47,15 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = if (keystoreProps.isNotEmpty()) signingConfigs.getByName("release") else null
         }
+        // 真机对照用。保留 release 的 R8 和资源收缩，独立安装，不使用正式签名。
+        create("preview") {
+            initWith(getByName("release"))
+            isShrinkResources = true
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview.2"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

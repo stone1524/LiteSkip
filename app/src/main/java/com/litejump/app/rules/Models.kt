@@ -1,14 +1,29 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package com.litejump.app.rules
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
+
+// 保持旧版导出的大写枚举值，同时接受内置文件及文档中的小写写法。
 
 /** 规则类型: 开屏跳过 / 自动同意隐私弹窗 / 关闭应用内弹窗 / 跳过后的二次确认 */
 @Serializable
-enum class RuleType { SPLASH, CONSENT, POPUP, CONFIRM }
+enum class RuleType {
+    @SerialName("SPLASH") @JsonNames("splash") SPLASH,
+    @SerialName("CONSENT") @JsonNames("consent") CONSENT,
+    @SerialName("POPUP") @JsonNames("popup") POPUP,
+    @SerialName("CONFIRM") @JsonNames("confirm") CONFIRM,
+}
 
-/** 关键词匹配方式: 包含 / 完全相等 */
+/** 关键词匹配方式: 包含 / 完全相等 / 完全相等且允许前后带倒计时 */
 @Serializable
-enum class MatchMode { CONTAINS, EQUALS }
+enum class MatchMode {
+    @SerialName("CONTAINS") @JsonNames("contains") CONTAINS,
+    @SerialName("EQUALS") @JsonNames("equals") EQUALS,
+    @SerialName("COUNTDOWN") @JsonNames("countdown") COUNTDOWN,
+}
 
 /**
  * 一条自动点击规则。
@@ -25,6 +40,8 @@ data class Rule(
     val label: String? = null,
     val viewId: String? = null,
     val activityName: String? = null,
+    /** 仅替代同一应用、同一类型的全局规则，删除后自动恢复。 */
+    val overridesGlobal: Boolean = false,
 )
 
 /** 内置规则文件的顶层结构 (assets/rules.json) */

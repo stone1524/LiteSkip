@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_title">Splash diagnostics</string>
+    <string name="diag_running">Checking · %1$s</string>
+    <string name="diag_result">Last result · %1$s</string>
+    <string name="diag_other">Another rule matched first. No splash tap was sent in this scan. Review the log for details.</string>
+    <string name="diag_intro">Choose an app to check its settings and see what happens when it opens.</string>
+    <string name="diag_choose">Check an app</string>
+    <string name="diag_hint">Selecting an app opens it. Return after the splash screen to see the result. Only this app is checked for 10 seconds. No screen content is saved.</string>
+    <string name="diag_disconnected">Accessibility is disconnected. Enable the service above and try again.</string>
+    <string name="diag_master_off">Auto skip is paused. Turn it on above and try again.</string>
+    <string name="diag_paused">All rules for this app are paused. Resume it in the paused apps list.</string>
+    <string name="diag_excluded">Global skipping is excluded and no app-specific splash rule is active. Remove the exclusion or add a rule.</string>
+    <string name="diag_no_splash">No splash rule is enabled. Check the built-in switch or add a rule for this app.</string>
+    <string name="diag_launch_failed">The app could not be opened. Check that it is available in the launcher.</string>
+    <string name="diag_waiting">Waiting up to 10 seconds for this app to open.</string>
+    <string name="diag_no_event">No window event arrived within 10 seconds. Check that the accessibility service is running and retry.</string>
+    <string name="diag_no_window">An event arrived, but the active window was unavailable. Keep the app in the foreground and retry.</string>
+    <string name="diag_outside">No splash rule was eligible for this screen or time window. Check activity restrictions or retry on a fresh launch.</string>
+    <string name="diag_no_controls">The window exposed no usable text, descriptions or view IDs. Custom-drawn controls may be inaccessible.</string>
+    <string name="diag_no_match">No skip button matched the visible controls. Check its label or view ID. There may have been no ad this time.</string>
+    <string name="diag_smart">A possible timer was found, but a stable countdown could not be confirmed. No smart tap was sent.</string>
+    <string name="diag_not_actionable">A matching control had no usable bounds or click action. Check the button with the screen picker.</string>
+    <string name="diag_stale">The window, control or rule changed before the tap. The action was skipped.</string>
+    <string name="diag_failed">The tap failed or was cancelled. Check whether the button works manually or refine its view ID.</string>
+    <string name="diag_clicked">A splash rule sent a tap. If the ad remained, review the log and edit the rule.</string>
+    <string name="diag_smart_clicked">The countdown was confirmed and a smart tap was sent. Pause the app from the log if needed.</string>
+</resources>

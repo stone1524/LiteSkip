@@ -1,7 +1,7 @@
 package com.litejump.app.engine
 
 import android.content.Context
-import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.litejump.app.data.appDataStore
@@ -12,9 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 
 /** 跳过统计: 累计/今日次数 + 按类型估算省下的手动操作秒数 */
 object Stats {
@@ -43,38 +42,27 @@ object Stats {
                 val day = p[KEY_DAY] ?: ""
                 val saved = p[KEY_SAVED] ?: 0
                 // 跨天显示归零, 下次 record 时才真正写回
-                val isToday = day == todayString()
+                val isToday = day == dayAt(System.currentTimeMillis())
                 _stats.value = Snapshot(total, if (isToday) today else 0, saved.toLong())
             }
         }
     }
 
-    fun record(context: Context, type: RuleType) {
-        val app = context.applicationContext
-        scope.launch {
-            app.appDataStore.edit { p ->
-                val today = todayString()
-                val isToday = p[KEY_DAY] == today
-                val newTotal = (p[KEY_TOTAL] ?: 0) + 1
-                val newToday = (if (isToday) p[KEY_TODAY] ?: 0 else 0) + 1
-                val newSaved = (p[KEY_SAVED] ?: 0) + estimateSeconds(type)
-                p[KEY_TOTAL] = newTotal
-                p[KEY_TODAY] = newToday
-                p[KEY_DAY] = today
-                p[KEY_SAVED] = newSaved
-            }
-        }
+    internal fun increment(p: MutablePreferences, type: RuleType, time: Long) {
+        val day = dayAt(time)
+        val previous = if (p[KEY_DAY] == day) p[KEY_TODAY] ?: 0 else 0
+        p[KEY_TOTAL] = (p[KEY_TOTAL] ?: 0) + 1
+        p[KEY_TODAY] = previous + 1
+        p[KEY_DAY] = day
+        p[KEY_SAVED] = (p[KEY_SAVED] ?: 0) + estimateSeconds(type)
     }
 
     fun reset(context: Context) {
-        val app = context.applicationContext
-        scope.launch {
-            app.appDataStore.edit { p ->
-                p[KEY_TOTAL] = 0
-                p[KEY_TODAY] = 0
-                p[KEY_SAVED] = 0
-                p[KEY_DAY] = todayString()
-            }
+        scope.editClickData(context) { p ->
+            p[KEY_TOTAL] = 0
+            p[KEY_TODAY] = 0
+            p[KEY_SAVED] = 0
+            p[KEY_DAY] = dayAt(System.currentTimeMillis())
         }
     }
 
@@ -84,6 +72,6 @@ object Stats {
         RuleType.CONSENT -> 2
     }
 
-    private fun todayString(): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    private fun dayAt(time: Long): String =
+        Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 }

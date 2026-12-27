@@ -5,12 +5,11 @@ import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.litejump.app.R
+import com.litejump.app.rules.MatchMode
+import com.litejump.app.rules.Rule
 import com.litejump.app.rules.RuleType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 internal data class AppInfo(val label: String, val packageName: String)
 
@@ -38,10 +37,24 @@ internal fun RuleType.displayName(): String = stringResource(
 internal fun formatSaved(seconds: Long, secUnit: String, minUnit: String): String =
     if (seconds < 60) "$seconds $secUnit" else "${seconds / 60} $minUnit ${seconds % 60} $secUnit"
 
-internal val logTimeFormat = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault())
+@Composable
+internal fun MatchMode.displayName(): String = stringResource(
+    when (this) {
+        MatchMode.CONTAINS -> R.string.match_contains
+        MatchMode.EQUALS -> R.string.match_equals
+        MatchMode.COUNTDOWN -> R.string.match_countdown
+    }
+)
 
-/** 「添加规则」弹窗的预填内容(来自取词结果) */
-internal data class Prefill(val app: AppInfo?, val keywords: String, val viewId: String? = null)
+/** 编辑保留原规则。取词或日志纠错时锁定来源应用，纠错另保留误点记录供核对。 */
+internal data class RuleDraft(
+    val original: Rule? = null,
+    val lockedApp: AppInfo? = null,
+    val keywords: List<String> = original?.keywords.orEmpty(),
+    val viewId: String? = original?.viewId,
+    val type: RuleType = original?.type ?: RuleType.SPLASH,
+    val correctionText: String? = null,
+)
 
 internal val globalRuleLabel: String
     @Composable get() = stringResource(R.string.label_global_rule)

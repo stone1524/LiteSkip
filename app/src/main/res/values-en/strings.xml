@@ -5,41 +5,65 @@
     <string name="service_description">LiteSkip uses the accessibility service to watch for "Skip / Agree / Close" buttons on screen and taps them for you, skipping splash ads and popups. It never reads your typed input; the app has no Internet permission and uploads nothing.</string>
 
     <string name="tagline">Auto-skip splash ads &amp; popups · No Internet permission</string>
-    <string name="master_switch">Master switch</string>
-    <string name="master_on">Auto skip enabled</string>
+    <string name="master_switch">Auto skip</string>
+    <string name="master_on">Running</string>
+    <string name="master_waiting">Waiting for accessibility</string>
     <string name="master_off">Paused</string>
-    <string name="service_on">● Accessibility service running</string>
-    <string name="service_off">○ Accessibility service off</string>
+    <string name="service_on">● Accessibility service connected</string>
+    <string name="service_off">○ Accessibility service disconnected</string>
     <string name="open_accessibility">Enable</string>
     <string name="usage_guide">User guide</string>
-    <string name="toast_toggle">Click toast</string>
-    <string name="toast_toggle_hint">Show a toast when a click lands</string>
+    <string name="toast_toggle">Tap feedback</string>
+    <string name="toast_toggle_hint">Show a brief message after automatic taps</string>
     <string name="tile_label">LiteSkip toggle</string>
 
     <string name="stats_title">Statistics</string>
-    <string name="stats_total">%1$d total</string>
-    <string name="stats_today">%1$d today</string>
+    <string name="stats_total">Total · %1$d</string>
+    <string name="stats_today">Today · %1$d</string>
     <string name="stats_saved">≈ saved %1$s of manual taps</string>
     <string name="unit_seconds">s</string>
     <string name="unit_minutes">min</string>
     <string name="clear">Clear</string>
 
     <string name="builtin_rules">Built-in rules</string>
+    <string name="builtin_splash">Skip ads in the first 5 seconds</string>
+    <string name="builtin_confirm">Confirm within 3.5 seconds of skipping</string>
+    <string name="builtin_error">Could not load built-in rules. Restart LiteSkip or check the APK.</string>
     <string name="splash_blacklist">Splash-skip exclusions</string>
-    <string name="blacklist_empty">Global skip applies to all apps</string>
-    <string name="blacklist_count">%1$d apps excluded</string>
+    <string name="blacklist_empty">No apps excluded from global skipping</string>
+    <string name="blacklist_count">Apps excluded · %1$d</string>
     <string name="manage">Manage</string>
+    <string name="paused_apps">Pause by app</string>
+    <string name="paused_empty">No apps paused</string>
+    <string name="paused_count">Apps with all rules paused · %1$d</string>
+    <string name="paused_hint">Select apps to pause all automatic taps, including custom rules. Deselect an app to resume with its existing settings.</string>
+    <string name="smart_apps">Smart detection</string>
+    <string name="smart_empty">Off by default. Select apps to enable it.</string>
+    <string name="smart_count">Apps selected · %1$d</string>
+    <string name="smart_hint">Looks for small buttons in screen corners and requires a changing countdown. Turn on the built-in splash rule first. Detection stays off in paused apps, excluded apps and apps with a splash override.</string>
 
     <string name="my_rules">My rules</string>
     <string name="add">Add</string>
     <string name="capture">Screen picker</string>
     <string name="my_rules_empty">No custom rules yet. Tap "Add" to create one, or use "Screen picker" to grab button labels straight from the target screen.</string>
     <string name="delete">Delete</string>
+    <string name="delete_rule_title">Delete this rule?</string>
 
     <string name="click_log_title">Auto-click log</string>
+    <string name="log_show_all">Show all (%1$d)</string>
+    <string name="log_block">Disable global skipping for this app</string>
+    <string name="log_unblock">Restore global skipping for this app</string>
+    <string name="log_pause">Pause all rules for this app</string>
+    <string name="log_resume">Resume rules for this app</string>
+    <string name="log_correct">Correct with an exact rule</string>
+    <string name="correction_label">Overrides global rules</string>
+    <string name="correction_text">Previously tapped “%1$s”. Check the label or view ID of the button you want to tap.</string>
+    <string name="correction_hint">Replaces global rules of the same type for this app only. Delete the last override of this type to restore previous settings. Paused apps stay paused.</string>
+    <string name="correction_moved">Changing the app or rule type removes this override.</string>
     <string name="click_log_empty">Nothing yet. Auto clicks will show up here.</string>
 
     <string name="backup">Rule backup</string>
+    <string name="backup_busy">Processing rules…</string>
     <string name="export_rules">Export</string>
     <string name="import_rules">Import</string>
     <string name="backup_hint">Rules stay on this device only. Import/export goes through the system file picker — no storage permission needed.</string>
@@ -47,9 +71,15 @@
     <string name="disclaimer">For study and personal use only; comply with the laws of your region. The app has no Internet permission and uploads nothing; accessibility content is processed transiently in memory.</string>
 
     <string name="add_rule_title">Add rule</string>
+    <string name="edit_rule">Edit rule</string>
+    <string name="use_global">Make global</string>
+    <string name="activity_label">Activity (optional)</string>
+    <string name="activity_hint">Full class name, e.g. com.x.MainActivity</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="search">Search</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_empty">No matching apps</string>
     <string name="done">Done</string>
     <string name="pick_app_required">Choose app (required)</string>
     <string name="pick_app_optional">Limit to app (optional, empty = global)</string>
@@ -61,6 +91,7 @@
     <string name="keywords_hint">e.g. Agree, Accept all</string>
     <string name="match_contains">Contains</string>
     <string name="match_equals">Equals</string>
+    <string name="match_countdown">Allow countdown</string>
     <string name="viewid_label">View ID (optional, advanced)</string>
     <string name="viewid_hint">e.g. com.x:id/btn_skip or btn_skip</string>
     <string name="label_global_rule">Global rule</string>
@@ -73,7 +104,7 @@
     <string name="capture_result_hint">Tick labels to use as keywords (package is locked to the captured app)</string>
 
     <string name="blacklist_dialog_title">Excluded apps</string>
-    <string name="blacklist_dialog_hint">Excluded apps are not auto-skipped on splash screens</string>
+    <string name="blacklist_dialog_hint">Disables global splash and confirmation rules and smart detection for selected apps. App-specific rules can still run.</string>
 
     <string name="onboarding_title">Welcome to LiteSkip</string>
     <string name="ob_skip">Skip</string>
@@ -87,7 +118,9 @@
     <string name="ob_open_guide">View the 4 keep-alive steps</string>
     <string name="ob_keepalive_steps">1. Settings → Apps → LiteSkip → Autostart: on\n2. LiteSkip → Battery saver → No restrictions\n3. Recents: long-press LiteSkip card → Lock\n4. In accessibility settings enable the accessibility shortcut for quick re-enable after reboot</string>
     <string name="ob_p4_title">Step 3 · Try one</string>
-    <string name="ob_p4_body">Open any app with a splash ad — "Splash ad skipped" means success. For uncovered popups, use "My rules → Screen picker" on the home screen to grab button labels and add a rule.</string>
+    <string name="ob_p4_body">Open an app with a splash ad, then check the auto-click log in LiteSkip. For popups that remain, use Screen picker under My rules to capture button labels.</string>
+    <string name="ob_p4_disconnected">The accessibility service is disconnected. Go back to step 1 or tap Enable on the home screen, then open an app with a splash ad.</string>
+    <string name="ob_p4_paused">Auto skip is paused. Turn it on from the home screen, then open an app with a splash ad.</string>
     <string name="ob_done">Done, let\'s go</string>
 
     <string name="toast_service_on">LiteSkip service enabled</string>
@@ -98,12 +131,14 @@
     <string name="toast_capture_no_window">No window to capture</string>
     <string name="toast_capture_self">Captured LiteSkip itself — stay on the target screen during the countdown</string>
     <string name="toast_capture_empty">No tappable text found on this screen</string>
-    <string name="toast_capture_done">Captured %1$d labels — reopen LiteSkip to build the rule</string>
+    <string name="toast_capture_done">Labels captured · %1$d. Reopen LiteSkip to create a rule.</string>
     <string name="toast_capture_countdown">Picking in %1$d…</string>
 
     <string name="msg_exported">Rules exported</string>
     <string name="msg_export_failed">Export failed</string>
-    <string name="msg_import_failed">Import failed: unknown file format</string>
-    <string name="msg_import_none">No usable rules in file</string>
-    <string name="msg_imported">Imported %1$d rules</string>
+    <string name="msg_import_failed">Import failed. Check file access and available storage.</string>
+    <string name="msg_import_invalid">Invalid rule format. Choose a supported JSON file.</string>
+    <string name="msg_import_too_large">File exceeds 1 MB. Split it into smaller files and retry.</string>
+    <string name="msg_import_none">No new rules. The list is empty or the rules already exist.</string>
+    <string name="msg_imported">Rules imported · %1$d</string>
 </resources>

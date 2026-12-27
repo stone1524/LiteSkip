@@ -5,15 +5,16 @@
     <string name="service_description">轻跳使用无障碍服务监测屏幕上的「跳过 / 同意 / 关闭」按钮并自动点击，帮你跳过开屏广告和弹窗。服务不读取你的输入内容；本应用无网络权限，不上传任何数据。</string>
 
     <string name="tagline">自动跳过开屏广告与弹窗 · 无网络权限</string>
-    <string name="master_switch">总开关</string>
-    <string name="master_on">自动跳过已启用</string>
+    <string name="master_switch">自动跳过</string>
+    <string name="master_on">运行中</string>
+    <string name="master_waiting">等待无障碍服务连接</string>
     <string name="master_off">已暂停</string>
-    <string name="service_on">● 无障碍服务运行中</string>
-    <string name="service_off">○ 无障碍服务未开启</string>
+    <string name="service_on">● 无障碍服务已连接</string>
+    <string name="service_off">○ 无障碍服务未连接</string>
     <string name="open_accessibility">去开启</string>
     <string name="usage_guide">使用指南</string>
     <string name="toast_toggle">点击提示</string>
-    <string name="toast_toggle_hint">自动点击成功时弹 Toast 提示</string>
+    <string name="toast_toggle_hint">自动点击成功后显示短提示</string>
     <string name="tile_label">轻跳开关</string>
 
     <string name="stats_title">统计</string>
@@ -25,21 +26,44 @@
     <string name="clear">清空</string>
 
     <string name="builtin_rules">内置规则</string>
+    <string name="builtin_splash">打开应用后 5 秒内跳过广告</string>
+    <string name="builtin_confirm">跳过后 3.5 秒内处理确认弹窗</string>
+    <string name="builtin_error">内置规则未加载，请重启轻跳或检查安装包。</string>
     <string name="splash_blacklist">开屏跳过排除名单</string>
-    <string name="blacklist_empty">全局跳过对所有 App 生效</string>
+    <string name="blacklist_empty">排除名单为空</string>
     <string name="blacklist_count">已排除 %1$d 个 App</string>
     <string name="manage">管理</string>
+    <string name="paused_apps">按应用暂停</string>
+    <string name="paused_empty">暂无暂停的应用</string>
+    <string name="paused_count">已暂停 %1$d 个应用的全部规则</string>
+    <string name="paused_hint">勾选后暂停该应用的所有自动点击，包括自定义规则。取消勾选后沿用原来的设置。</string>
+    <string name="smart_apps">智能识别</string>
+    <string name="smart_empty">默认关闭，可按应用开启</string>
+    <string name="smart_count">已勾选 %1$d 个应用</string>
+    <string name="smart_hint">仅辅助识别屏幕角落的小按钮，须检测到倒计时变化。请先开启内置开屏规则。已暂停、已排除或已用精确规则替代全局开屏的应用不会启用智能识别。</string>
 
     <string name="my_rules">我的规则</string>
     <string name="add">添加</string>
     <string name="capture">屏幕取词</string>
     <string name="my_rules_empty">还没有自定义规则。点「添加」手动创建，或用「屏幕取词」从目标界面直接抓取按钮文字。</string>
     <string name="delete">删除</string>
+    <string name="delete_rule_title">删除这条规则？</string>
 
     <string name="click_log_title">自动点击日志</string>
+    <string name="log_show_all">查看全部 (%1$d)</string>
+    <string name="log_block">对该应用停用全局跳过</string>
+    <string name="log_unblock">对该应用恢复全局跳过</string>
+    <string name="log_pause">暂停本应用全部规则</string>
+    <string name="log_resume">恢复本应用规则</string>
+    <string name="log_correct">纠错并创建精确规则</string>
+    <string name="correction_label">替代全局</string>
+    <string name="correction_text">上次点击了「%1$s」。请核对并填写真正要点击的按钮文字或控件 ID。</string>
+    <string name="correction_hint">保存后，仅在此应用中替代同类型的全局规则。删除最后一条此类规则后恢复原设置。暂停状态保持不变。</string>
+    <string name="correction_moved">更换应用或类型后，这条规则不再替代全局规则。</string>
     <string name="click_log_empty">暂无记录。发生自动点击后会出现在这里。</string>
 
     <string name="backup">规则备份</string>
+    <string name="backup_busy">正在处理规则文件…</string>
     <string name="export_rules">导出</string>
     <string name="import_rules">导入</string>
     <string name="backup_hint">规则只保存在本机，导入导出走系统文件选择器，不需要存储权限。</string>
@@ -47,9 +71,15 @@
     <string name="disclaimer">本应用仅供学习交流，请遵守所在地区法律法规。应用无网络权限，不上传任何数据；无障碍内容仅在本机内存中瞬时处理。</string>
 
     <string name="add_rule_title">添加规则</string>
+    <string name="edit_rule">编辑规则</string>
+    <string name="use_global">改为全局规则</string>
+    <string name="activity_label">限定页面（可选）</string>
+    <string name="activity_hint">完整 Activity 类名，如 com.x.MainActivity</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
     <string name="search">搜索</string>
+    <string name="apps_loading">正在读取应用列表…</string>
+    <string name="apps_empty">没有找到对应的应用</string>
     <string name="done">完成</string>
     <string name="pick_app_required">选择应用（必选）</string>
     <string name="pick_app_optional">限定应用（可选，不选=全局）</string>
@@ -61,6 +91,7 @@
     <string name="keywords_hint">例：同意, 同意并继续</string>
     <string name="match_contains">包含匹配</string>
     <string name="match_equals">完全相等</string>
+    <string name="match_countdown">允许附带倒计时</string>
     <string name="viewid_label">控件ID（可选，进阶）</string>
     <string name="viewid_hint">如 com.x:id/btn_skip 或 btn_skip</string>
     <string name="label_global_rule">全局规则</string>
@@ -73,7 +104,7 @@
     <string name="capture_result_hint">勾选要作为关键词的文字（包名已锁定为抓取时的应用）</string>
 
     <string name="blacklist_dialog_title">排除的 App</string>
-    <string name="blacklist_dialog_hint">勾选后这些 App 不做全局开屏跳过</string>
+    <string name="blacklist_dialog_hint">勾选后不执行全局开屏跳过、全局二次确认和智能识别。应用专属规则仍可生效。</string>
 
     <string name="onboarding_title">欢迎使用轻跳</string>
     <string name="ob_skip">跳过</string>
@@ -87,7 +118,9 @@
     <string name="ob_open_guide">查看保活四步</string>
     <string name="ob_keepalive_steps">① 设置 → 应用设置 → 应用管理 → 轻跳 → 自启动：开启\n② 应用管理 → 轻跳 → 省电策略 → 无限制\n③ 最近任务里长按轻跳卡片 → 锁定\n④ 无障碍设置页底部开启「无障碍快捷方式」，重启掉服务可快速重开</string>
     <string name="ob_p4_title">第三步：试着跳一个</string>
-    <string name="ob_p4_body">打开任意带开屏广告的 App，看到「已跳过开屏广告」提示就成功了。遇到没覆盖的弹窗，回首页「我的规则 → 屏幕取词」抓按钮文字自己加一条。</string>
+    <string name="ob_p4_body">打开一个带开屏广告的应用，回到轻跳查看自动点击日志。遇到没覆盖的弹窗，可以在「我的规则」中用「屏幕取词」添加按钮文字。</string>
+    <string name="ob_p4_disconnected">无障碍服务还没连接。请返回第二步，或在首页点「去开启」，再打开带开屏广告的应用试试。</string>
+    <string name="ob_p4_paused">自动跳过已暂停。请回到首页开启「自动跳过」，再打开带开屏广告的应用试试。</string>
     <string name="ob_done">完成，开始使用</string>
 
     <string name="toast_service_on">轻跳服务已开启</string>
@@ -103,7 +136,9 @@
 
     <string name="msg_exported">规则已导出</string>
     <string name="msg_export_failed">导出失败</string>
-    <string name="msg_import_failed">导入失败：文件格式不认识</string>
-    <string name="msg_import_none">文件里没有可用规则</string>
+    <string name="msg_import_failed">导入失败，请检查文件能否读取和本机存储空间。</string>
+    <string name="msg_import_invalid">规则格式有误，请选择轻跳支持的 JSON 文件。</string>
+    <string name="msg_import_too_large">文件超过 1 MB，请拆分后再导入。</string>
+    <string name="msg_import_none">没有新增规则，文件为空或规则已存在。</string>
     <string name="msg_imported">已导入 %1$d 条规则</string>
 </resources>

@@ -11,21 +11,47 @@ data class EffectiveRules(
     val splashBlacklist: Set<String>,
     val customRules: List<Rule>,
     val toastEnabled: Boolean = true,
+    val pausedApps: Set<String> = emptySet(),
+    val smartApps: Set<String> = emptySet(),
 ) {
-    /** 给定包名当前生效的全部规则 */
-    fun rulesFor(packageName: String): List<Rule> {
-        if (!masterEnabled) return emptyList()
-        val all = (builtinRules.global + builtinRules.apps).filter { it.id !in builtinDisabled } +
-            customRules
-        return all.filter { rule ->
-            when (rule.type) {
-                // SPLASH 与 CONFIRM 走同一套排除名单; 生效时机(窗口期/追猎期)由服务控制
-                RuleType.SPLASH, RuleType.CONFIRM ->
-                    if (rule.packageName == null) packageName !in splashBlacklist
-                    else rule.packageName == packageName
+    // 快照只在设置变更时重建。没有专属规则的应用直接复用全局列表。
+    private val enabled = if (!masterEnabled) emptyList() else
+        (builtinRules.global + builtinRules.apps).filterNot { it.id in builtinDisabled } + customRules
+    private val global = enabled.filter { it.isGlobal() }
+    private val globalFirst = global.indices.all { enabled[it] === global[it] }
+    private val local = enabled.filter { it.packageName != null }.groupBy { it.packageName }
+    private val overridden = enabled.filter { it.overridesGlobal && it.packageName != null }
+        .groupBy({ it.packageName }, { it.type })
+    private val builtinSplashEnabled = builtinRules.global.any {
+        it.type == RuleType.SPLASH && it.packageName == null && it.id !in builtinDisabled
+    }
 
-                RuleType.CONSENT, RuleType.POPUP -> rule.packageName == packageName
-            }
+    private fun Rule.isGlobal() =
+        packageName == null && (type == RuleType.SPLASH || type == RuleType.CONFIRM)
+
+    /** 在取得无障碍窗口之前筛掉没有候选规则的事件。 */
+    fun hasRuleFor(packageName: String, eligible: (Rule) -> Boolean): Boolean {
+        if (packageName in pausedApps) return false
+        val replaced = overridden[packageName].orEmpty()
+        return (packageName !in splashBlacklist && global.any { it.type !in replaced && eligible(it) }) ||
+            local[packageName].orEmpty().any(eligible)
+    }
+
+    fun smartEnabledFor(pkg: String): Boolean =
+        masterEnabled && builtinSplashEnabled && pkg in smartApps &&
+            pkg !in pausedApps && pkg !in splashBlacklist && RuleType.SPLASH !in overridden[pkg].orEmpty()
+
+    /** 保留内置和自定义规则的原始优先级。排除名单只影响全局规则。 */
+    fun rulesFor(packageName: String): List<Rule> {
+        if (packageName in pausedApps) return emptyList()
+        val specific = local[packageName].orEmpty()
+        if (global.isEmpty() || packageName in splashBlacklist) return specific
+        if (specific.isEmpty()) return global
+        val replaced = overridden[packageName].orEmpty()
+        if (globalFirst) {
+            val applicable = if (replaced.isEmpty()) global else global.filterNot { it.type in replaced }
+            return applicable + specific
         }
+        return enabled.filter { it.packageName == packageName || (it.isGlobal() && it.type !in replaced) }
     }
 }

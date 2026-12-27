@@ -15,6 +15,10 @@ object RuleMerger {
     /** 控件ID长度上限 */
     const val MAX_VIEWID_LENGTH = 200
 
+    internal fun isUsable(rule: Rule) = rule.id.isNotBlank() &&
+        (rule.keywords.any { it.isNotBlank() } || !rule.viewId.isNullOrBlank()) &&
+        (rule.type == RuleType.SPLASH || rule.type == RuleType.CONFIRM || !rule.packageName.isNullOrBlank())
+
     /**
      * 输入加固: 去空白、去重、截断超长字段、丢弃无效规则(无关键词且无控件ID)、限制总量。
      * 所有外来规则(导入文件)必须先过这里。
@@ -31,7 +35,7 @@ object RuleMerger {
                 viewId = r.viewId?.trim()?.take(MAX_VIEWID_LENGTH)?.takeIf { it.isNotEmpty() },
             )
         }
-        .filter { it.keywords.isNotEmpty() || it.viewId != null }
+        .filter(::isUsable)
         .take(MAX_RULES)
         .toList()
 
@@ -42,20 +46,20 @@ object RuleMerger {
     fun merge(existing: List<Rule>, incoming: List<Rule>, takenIds: Set<String>): List<Rule> {
         val valid = sanitize(incoming)
         if (valid.isEmpty()) return emptyList()
-        val usedIds = takenIds.toMutableSet()
+        val usedIds = existing.mapTo(takenIds.toMutableSet()) { it.id }
         val usedSignatures = existing.mapTo(mutableSetOf()) { it.contentSignature() }
         return valid.mapIndexedNotNull { index, rule ->
-            val signature = rule.contentSignature()
-            when {
-                signature in usedSignatures -> null
-                rule.id !in usedIds -> rule.also { usedIds += it.id; usedSignatures += signature }
-                else -> rule.copy(id = "imp_${index}_${rule.id}").also { usedIds += it.id; usedSignatures += signature }
-            }
+            if (!usedSignatures.add(rule.contentSignature())) return@mapIndexedNotNull null
+            if (usedIds.add(rule.id)) return@mapIndexedNotNull rule
+            var suffix = index
+            var id: String
+            do {
+                id = "imp_${suffix++}_${rule.id}"
+            } while (!usedIds.add(id))
+            rule.copy(id = id)
         }
     }
 
     /** 内容签名(与 ID/label 无关), 用于识别重复导入 */
-    private fun Rule.contentSignature(): String =
-        listOf(type.name, packageName.orEmpty(), viewId.orEmpty(), matchMode.name, keywords.joinToString("|"))
-            .joinToString("§")
+    private fun Rule.contentSignature(): Rule = copy(id = "", label = null)
 }

@@ -1,5 +1,10 @@
 package com.litejump.app.engine
 
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.annotation.MainThread
+
 /** 取词中枢: 服务抓取的结果放在这里, UI 回到前台时消费 */
 object CaptureHub {
 
@@ -8,19 +13,25 @@ object CaptureHub {
 
     data class Item(val text: String, val viewId: String?)
 
-    data class Result(val packageName: String, val items: List<Item>, val createdAt: Long = System.currentTimeMillis())
+    data class Result(val packageName: String, val items: List<Item>, val createdAt: Long = SystemClock.elapsedRealtime())
 
-    @Volatile
+    private val handler = Handler(Looper.getMainLooper())
     private var pendingResult: Result? = null
+    private val expire = Runnable { pendingResult = null }
 
-    /** UI 消费后置空; 过期结果直接丢弃, 避免屏幕内容在静态字段长期驻留 */
+    /** 深度睡眠会推迟 Handler 回调，消费前另查经过的实际时间。 */
+    @MainThread
     fun consume(): Result? {
         val result = pendingResult ?: return null
+        handler.removeCallbacks(expire)
         pendingResult = null
-        return if (System.currentTimeMillis() - result.createdAt > STALE_MS) null else result
+        return result.takeIf { SystemClock.elapsedRealtime() - it.createdAt < STALE_MS }
     }
 
+    @MainThread
     fun publish(result: Result) {
+        handler.removeCallbacks(expire)
         pendingResult = result
+        handler.postDelayed(expire, STALE_MS)
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">轻跳体验版</string>
+    <string name="service_label">轻跳体验版 · 自动跳过服务</string>
+    <string name="tile_label">轻跳体验版</string>
+</resources>

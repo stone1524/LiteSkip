@@ -3,12 +3,17 @@ package com.litejump.app.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
@@ -33,53 +38,86 @@ import com.litejump.app.rules.Rule
 import com.litejump.app.rules.RuleRepository
 import com.litejump.app.rules.RuleType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AddRuleDialog(apps: List<AppInfo>, prefill: Prefill?, onDismiss: () -> Unit) {
-    var app by remember { mutableStateOf(prefill?.app) }
-    var type by remember { mutableStateOf(RuleType.SPLASH) }
-    var keywords by remember { mutableStateOf(prefill?.keywords ?: "") }
-    var viewId by remember { mutableStateOf(prefill?.viewId ?: "") }
-    var equalsMode by remember { mutableStateOf(false) }
+internal fun RuleEditorDialog(apps: List<AppInfo>?, draft: RuleDraft, onDismiss: () -> Unit) {
+    val original = draft.original
+    val correction = draft.correctionText != null
+    var app by remember {
+        mutableStateOf(draft.lockedApp ?: original?.packageName?.let { pkg ->
+            AppInfo(original.label ?: pkg, pkg)
+        })
+    }
+    var type by remember { mutableStateOf(draft.type) }
+    val initialText = remember(draft) { draft.keywords.joinToString(", ") }
+    var keywords by remember { mutableStateOf(initialText) }
+    var viewId by remember { mutableStateOf(draft.viewId.orEmpty()) }
+    var activity by remember { mutableStateOf(original?.activityName.orEmpty()) }
+    var mode by remember {
+        mutableStateOf(original?.matchMode ?: if (draft.lockedApp == null) MatchMode.CONTAINS else MatchMode.EQUALS)
+    }
     var picking by remember { mutableStateOf(false) }
 
-    val parsedKeywords = keywords.split(',', '，', '、', ' ')
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-    val trimmedViewId = viewId.trim().takeIf { it.isNotEmpty() }
-    val needsApp = type == RuleType.CONSENT || type == RuleType.POPUP
-    val valid = (parsedKeywords.isNotEmpty() || trimmedViewId != null) && (!needsApp || app != null)
+    // 保留取词按钮中的逗号和空格，避免把 “Skip Ad” 拆成两条宽泛规则。
+    val parsedKeywords = if (keywords == initialText) draft.keywords else
+        keywords.split(',', '，', '、').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    val trimmedViewId = viewId.trim().ifEmpty { null }
+    val hasGlobal = type == RuleType.SPLASH || type == RuleType.CONFIRM
+    val moved = original?.overridesGlobal == true && (original.packageName != app?.packageName || original.type != type)
+    val overridesGlobal = original?.overridesGlobal == true || (correction && hasGlobal)
+    val needsApp = !hasGlobal || overridesGlobal
+    val valid = (parsedKeywords.any { it.isNotBlank() } || trimmedViewId != null) && (!needsApp || app != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_rule_title)) },
+        title = {
+            Text(stringResource(when {
+                original != null -> R.string.edit_rule
+                correction -> R.string.log_correct
+                else -> R.string.add_rule_title
+            }))
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        app?.label
-                            ?: if (needsApp) stringResource(R.string.pick_app_required) else stringResource(R.string.pick_app_optional)
-                    )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (original != null) Text(original.id, style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                if (draft.lockedApp != null) {
+                    Text(draft.lockedApp.label, style = MaterialTheme.typography.titleSmall)
+                } else {
+                    OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(app?.label ?: stringResource(
+                            if (needsApp) R.string.pick_app_required else R.string.pick_app_optional
+                        ))
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilterChip(
-                        selected = type == RuleType.SPLASH,
-                        onClick = { type = RuleType.SPLASH },
-                        label = { Text(RuleType.SPLASH.displayName()) },
+                app?.let { selected ->
+                    if (selected.packageName != selected.label) {
+                        Text(selected.packageName, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (!needsApp && draft.lockedApp == null) {
+                        TextButton(onClick = { app = null }) { Text(stringResource(R.string.use_global)) }
+                    }
+                }
+                if (correction) {
+                    Text(
+                        stringResource(R.string.correction_text, draft.correctionText.orEmpty()),
+                        style = MaterialTheme.typography.bodySmall,
                     )
-                    FilterChip(
-                        selected = type == RuleType.CONSENT,
-                        onClick = { type = RuleType.CONSENT },
-                        label = { Text(RuleType.CONSENT.displayName()) },
-                    )
-                    FilterChip(
-                        selected = type == RuleType.POPUP,
-                        onClick = { type = RuleType.POPUP },
-                        label = { Text(RuleType.POPUP.displayName()) },
-                    )
-                    FilterChip(
-                        selected = type == RuleType.CONFIRM,
-                        onClick = { type = RuleType.CONFIRM },
-                        label = { Text(RuleType.CONFIRM.displayName()) },
+                    Text("${type.displayName()} · ${mode.displayName()}", style = MaterialTheme.typography.labelLarge)
+                } else {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        RuleType.entries.forEach { option ->
+                            FilterChip(
+                                selected = type == option,
+                                onClick = { type = option },
+                                label = { Text(option.displayName()) },
+                            )
+                        }
+                    }
+                }
+                if (overridesGlobal) {
+                    Text(
+                        stringResource(if (moved) R.string.correction_moved else R.string.correction_hint),
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 OutlinedTextField(
@@ -90,6 +128,17 @@ internal fun AddRuleDialog(apps: List<AppInfo>, prefill: Prefill?, onDismiss: ()
                     supportingText = { Text(stringResource(R.string.keywords_hint)) },
                     singleLine = true,
                 )
+                if (!correction) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MatchMode.entries.forEach { option ->
+                            FilterChip(
+                                selected = mode == option,
+                                onClick = { mode = option },
+                                label = { Text(option.displayName()) },
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = viewId,
                     onValueChange = { viewId = it },
@@ -98,34 +147,33 @@ internal fun AddRuleDialog(apps: List<AppInfo>, prefill: Prefill?, onDismiss: ()
                     supportingText = { Text(stringResource(R.string.viewid_hint)) },
                     singleLine = true,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !equalsMode,
-                        onClick = { equalsMode = false },
-                        label = { Text(stringResource(R.string.match_contains)) },
-                    )
-                    FilterChip(
-                        selected = equalsMode,
-                        onClick = { equalsMode = true },
-                        label = { Text(stringResource(R.string.match_equals)) },
-                    )
-                }
+                OutlinedTextField(
+                    value = activity,
+                    onValueChange = { activity = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.activity_label)) },
+                    supportingText = { Text(stringResource(R.string.activity_hint)) },
+                    singleLine = true,
+                )
             }
         },
         confirmButton = {
             TextButton(
                 enabled = valid,
                 onClick = {
+                    val initial = original ?: Rule("u_${java.util.UUID.randomUUID()}", type, emptyList())
+                    val updated = initial.copy(
+                        type = type,
+                        keywords = parsedKeywords,
+                        matchMode = mode,
+                        packageName = app?.packageName,
+                        label = if (initial.packageName == app?.packageName) initial.label else app?.label,
+                        viewId = trimmedViewId,
+                        activityName = activity.trim().ifEmpty { null },
+                    )
                     RuleRepository.addCustom(
-                        Rule(
-                            id = "u_${System.currentTimeMillis()}",
-                            type = type,
-                            keywords = parsedKeywords,
-                            matchMode = if (equalsMode) MatchMode.EQUALS else MatchMode.CONTAINS,
-                            packageName = app?.packageName,
-                            label = app?.label,
-                            viewId = trimmedViewId,
-                        )
+                        updated,
+                        replaceGlobalFor = if (correction && hasGlobal) updated.packageName else null,
                     )
                     onDismiss()
                 },
@@ -136,7 +184,7 @@ internal fun AddRuleDialog(apps: List<AppInfo>, prefill: Prefill?, onDismiss: ()
 
     if (picking) {
         AppPickerDialog(
-            title = stringResource(R.string.pick_app_required),
+            title = stringResource(if (needsApp) R.string.pick_app_required else R.string.pick_app_optional),
             hint = null,
             apps = apps,
             selected = app?.packageName?.let { setOf(it) } ?: emptySet(),
@@ -153,7 +201,7 @@ internal fun AddRuleDialog(apps: List<AppInfo>, prefill: Prefill?, onDismiss: ()
 internal fun CaptureResultDialog(
     result: CaptureHub.Result,
     apps: List<AppInfo>,
-    onUse: (Prefill) -> Unit,
+    onUse: (RuleDraft) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val selected = remember { mutableStateOf(setOf<Int>()) }
@@ -202,7 +250,7 @@ internal fun CaptureResultDialog(
                     val chosen = selected.value.sorted().mapNotNull { result.items.getOrNull(it) }
                     // 只勾一项且带控件ID时, 顺手把 viewId 也预填上
                     val viewId = if (chosen.size == 1) chosen[0].viewId else null
-                    onUse(Prefill(app, chosen.joinToString(", ") { it.text }, viewId))
+                    onUse(RuleDraft(lockedApp = app, keywords = chosen.map { it.text }, viewId = viewId))
                 },
             ) { Text(stringResource(R.string.done)) }
         },
@@ -214,20 +262,29 @@ internal fun CaptureResultDialog(
 internal fun AppPickerDialog(
     title: String,
     hint: String?,
-    apps: List<AppInfo>,
+    apps: List<AppInfo>?,
     selected: Set<String>,
     onToggle: (AppInfo) -> Unit,
     onDismiss: () -> Unit,
+    singleChoice: Boolean = false,
 ) {
     var query by remember { mutableStateOf("") }
+    // 日志可能来自没有桌面入口的应用，仍应能在管理列表中撤销对它的设置。
+    val options = remember(apps, selected) {
+        val installed = apps.orEmpty()
+        val missing = selected - installed.map { it.packageName }.toSet()
+        missing.map { AppInfo(it, it) } + installed
+    }
+    val filtered = remember(options, query) {
+        if (query.isBlank()) options else options.filter {
+            it.label.contains(query, true) || it.packageName.contains(query, true)
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                hint?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
-                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -235,9 +292,12 @@ internal fun AppPickerDialog(
                     label = { Text(stringResource(R.string.search)) },
                     singleLine = true,
                 )
-                LazyColumn(Modifier.height(360.dp)) {
-                    val filtered = apps.filter {
-                        query.isBlank() || it.label.contains(query, true) || it.packageName.contains(query, true)
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    if (hint != null) item {
+                        Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (filtered.isEmpty()) item {
+                        Text(stringResource(if (apps == null) R.string.apps_loading else R.string.apps_empty))
                     }
                     items(filtered, key = { it.packageName }) { info ->
                         Row(
@@ -249,18 +309,22 @@ internal fun AppPickerDialog(
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(info.label, style = MaterialTheme.typography.bodyMedium)
-                                Text(
-                                    info.packageName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.outline,
-                                )
+                                if (info.label != info.packageName) {
+                                    Text(
+                                        info.packageName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.outline,
+                                    )
+                                }
                             }
-                            Checkbox(checked = info.packageName in selected, onCheckedChange = null)
+                            if (!singleChoice) Checkbox(checked = info.packageName in selected, onCheckedChange = null)
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(if (singleChoice) R.string.cancel else R.string.done)) }
+        },
     )
 }

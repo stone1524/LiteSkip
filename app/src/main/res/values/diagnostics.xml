@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_title">开屏诊断</string>
+    <string name="diag_running">正在观察 · %1$s</string>
+    <string name="diag_result">上次结果 · %1$s</string>
+    <string name="diag_other">本轮先匹配到了其他类型的规则，未执行开屏操作。请核对自动点击日志。</string>
+    <string name="diag_intro">有广告没跳过？选择一个应用，检查设置和这次打开时的匹配结果。</string>
+    <string name="diag_choose">选择应用诊断</string>
+    <string name="diag_hint">选中后会打开该应用。等开屏结束，再回到轻跳查看结果。仅观察该应用 10 秒，不保存屏幕内容。</string>
+    <string name="diag_disconnected">无障碍服务未连接。请先在上方开启服务，连接后重试。</string>
+    <string name="diag_master_off">自动跳过已暂停。打开总开关后再试。</string>
+    <string name="diag_paused">这个应用的所有规则都已暂停。请先在按应用暂停列表中恢复。</string>
+    <string name="diag_excluded">这个应用已排除全局跳过，也没有专属开屏规则。可移出排除名单或添加专属规则。</string>
+    <string name="diag_no_splash">没有可用的开屏规则。请检查内置开屏开关或添加应用专属规则。</string>
+    <string name="diag_launch_failed">系统未能打开应用。请确认它仍可从桌面启动。</string>
+    <string name="diag_waiting">正在等待所选应用的开屏事件，最多 10 秒。</string>
+    <string name="diag_no_event">10 秒内未收到该应用的窗口事件。请检查无障碍服务是否仍在运行，再试一次。</string>
+    <string name="diag_no_window">收到事件，但无法读取该应用的活动窗口。请保持它在前台再试。</string>
+    <string name="diag_outside">没有处于有效时间或页面范围内的开屏规则。请检查页面限制，或在应用重新启动时测试。</string>
+    <string name="diag_no_controls">可以读取窗口，但没有可用的文字、描述或控件 ID。部分自绘界面无法直接识别。</string>
+    <string name="diag_no_match">看到了界面控件，但没有匹配到跳过按钮。请检查按钮文案或控件 ID，也可能本次没有广告。</string>
+    <string name="diag_smart">发现可能的倒计时，但未确认同一按钮上的连续递减。为避免误点，未执行智能点击。</string>
+    <string name="diag_not_actionable">规则命中了控件，但它没有有效大小或可点击的父控件。请用屏幕取词检查实际按钮。</string>
+    <string name="diag_stale">点击前窗口、控件或规则已变化，已放弃这次操作。</string>
+    <string name="diag_failed">系统没有完成点击。请检查该按钮是否可手动点击，或尝试用控件 ID 限定规则。</string>
+    <string name="diag_clicked">已执行开屏规则点击。如果广告仍在，请到自动点击日志核对并调整规则。</string>
+    <string name="diag_smart_clicked">已确认倒计时变化并执行智能点击。如有误点，可从日志暂停该应用。</string>
+</resources>

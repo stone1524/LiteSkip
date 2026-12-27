@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LiteSkip Preview</string>
+    <string name="service_label">LiteSkip Preview · Auto Skip Service</string>
+    <string name="tile_label">LiteSkip Preview</string>
+</resources>
