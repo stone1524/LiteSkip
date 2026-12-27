@@ -21,8 +21,8 @@ android {
         applicationId = "com.litejump.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.5.0"
     }
 
     signingConfigs {
@@ -52,7 +52,7 @@ android {
             initWith(getByName("release"))
             isShrinkResources = true
             applicationIdSuffix = ".preview"
-            versionNameSuffix = "-preview.2"
+            versionNameSuffix = "-preview"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
